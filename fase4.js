@@ -1,0 +1,27 @@
+(()=>{const nav=document.querySelector('nav');
+const maak=(id,naam,html)=>{const b=document.createElement('button');b.dataset.t=id;b.textContent=naam;b.onclick=()=>tab(id);nav.append(b);const s=document.createElement('section');s.id=id;s.hidden=true;s.innerHTML=html;document.body.insertBefore(s,document.querySelector('script'))};
+// bourdon
+maak('brd','Bourdon stemmen',`<p>Speel eerst de referentienoot, dan de pijp. Stem tot de zweving weg is. Stemtoon en instrument kies je bovenaan.</p><select id="bk"><option>C</option><option>G</option></select><button id="stil">Stil</button><div id="pijpen"></div><p id="buitleg"></p><p><b>Let op:</b> bouwers plaatsen de layettes verschillend. Controleer de indeling op jouw bourdon of vraag het aan de bouwer. (Hotteterre XVI, bp. 44–46)</p>`);
+const P={C:[['Bas (ut)',0,'C5','Eerste schuif na de brede ruimte: trek met de duim naar de koepel. Op ut (alleen gat 5 open); hou de bas een fractie lager.'],['Kwint (sol)',1,'G4','Meestal vijfde schuif: duw naar het doosje.'],['Haute-contre (ut)',2,'C5','Trek naar de koepel.'],['Dessus (sol)',3,'G4','Unisono met sol laag.']],
+G:[['Bas (sol)',0,'G4','Tweede schuif na de brede ruimte (elders in de vertaling, bp. 46: derde; kijk dit na).'],['Taille (sol)',1,'G4','Octaaf van de bas.'],['Haute-contre (ré)',2,'D5','Trek tot de tweede luchtopening; controleer met alleen gat 4 open.'],['Dessus (sol)',3,'G4','Dubbel octaaf van de bas, unisono met sol laag.']]};
+let os=[];const stil=()=>{os.forEach(o=>o.stop());os=[]};
+const klink=ns=>{stil();if($('bd').value){$('bd').value='';bourdon()}ac=ac||new AudioContext();ac.resume();os=ns.map(n=>toon(midi(n),ac.currentTime,600,.1))};
+const bouw=()=>{stil();const k=$('bk').value;$('pijpen').innerHTML=P[k].map((p,i)=>`<p><b>${i+1}. ${p[0]}</b>: ${p[3]}<br><button data-ref="${i}">Referentie</button><button data-pijp="${i}">Pijp</button><button data-samen="${i}">Samen</button></p>`).join('');$('buitleg').textContent=k=='G'?'Van C naar G: open de bas van sol, sluit de bas van ut en trek de haute-contre op ré.':'Van G naar C: open de bas van ut en duw de haute-contre terug op ut.'};
+$('bk').onchange=bouw;bouw();$('stil').onclick=stil;
+$('pijpen').onclick=e=>{const d=e.target.dataset,i=d.ref??d.pijp??d.samen;if(i==null)return;const p=P[$('bk').value][i],pijp=I.bourdon[Object.keys(I.bourdon)[$('bk').value=='C'?0:1]][p[1]];klink(d.ref!=null?[p[2]]:d.pijp!=null?[pijp]:[p[2],pijp])};
+document.querySelectorAll('[data-t]').forEach(b=>b.addEventListener('click',stil));
+// onderhoud
+const lijst=a=>'<ul>'+a.map(x=>`<li>${x}</li>`).join('')+'</ul>',blok=(t,a)=>`<details><summary><b>${t}</b></summary>${lijst(a)}</details>`;
+maak('ond','Onderhoud',`<p><b>Rieten, kleppen en leer zijn kwetsbaar. Twijfel je, ga dan naar Bart Van Troyen.</b></p>`+
+blok('Dagelijks en bewaren',['Niet te vochtig, niet te droog; niet in zon, bij vuur of in de wind (Borjon XII, bp. 48–49).','Nooit met de mond in chalumeau of windkoker blazen.','Bewaar in een koffer en laat anderen er niet aan komen.','Speel regelmatig (Hotteterre XVII, bp. 48).'])+
+blok('Wegbergen',['Bourdon bovenop de zak, koepel naar beneden, voor de zak helemaal leeg is; windkoker in dezelfde richting.','Zorg dat de doosjes niet dichtkleven (Hotteterre XVII, bp. 51).'])+
+blok('Problemen herkennen',['Petit klinkt lager dan grand: het riet staat mogelijk te dicht.','Petit klinkt te hoog of smoort: het riet staat mogelijk te ver open.','Gesis of vreemde klank in het akkoord: een layette sluit niet goed.','Valse toon: een klep sluit niet meer (leer of veer).','Geen wind door de zak: controleer op een verstopt doosje, zonder scherp gereedschap.','Riet bijstellen en kleppen uit elkaar nemen: <b>riskant, laat dit aan de bouwer</b> (Hotteterre XVII, bp. 49–51).'])+
+blok('Uitnemen van de chalumeaux (risico op rietbreuk)',['Vraag de bouwer eerst hoe het bij jouw instrument gaat (schroef, draad of klemming).','Hou de pennen en doosjes vast, niet de kleppen, en trek recht.'])+
+blok('Geschiedenis, niet toepassen',['In 1738 smeerde men een uitgedroogde huid van binnen met verse reuzel. Doe dit niet; vraag de bouwer welk middel bij jouw zak past.'])+
+`<h2>Herinneringen</h2><div id="taken"></div><h2>Logboek</h2><input id="olog" placeholder="Wat deed of merkte je?"><button id="obew">Noteer</button><ul id="ologs"></ul>`);
+const T=[['Kleppen en layettes nakijken',30],['Rieten en stemming nakijken',14],['Zak en blaasbalg op lekken testen',30],['Draad om de pennen nakijken',60]];
+const lees=()=>{try{return JSON.parse(localStorage.musetteOnderhoud)||{}}catch{return{}}};
+function toonO(){const o=lees();$('taken').innerHTML=T.map((t,i)=>{const l=o['t'+i],dagen=l?Math.floor((Date.now()-l)/864e5):null;return`<p>${dagen==null||dagen>=t[1]?'⚠️ Te doen':'✓ In orde'}: ${t[0]} (om de ${t[1]} dagen) <button data-taak="${i}">Gedaan</button></p>`}).join('');$('ologs').textContent='';(o.log||[]).slice(-10).reverse().forEach(x=>{const li=document.createElement('li');li.textContent=x;$('ologs').append(li)})}
+const bewaar=o=>{try{localStorage.musetteOnderhoud=JSON.stringify(o)}catch{$('fout').textContent='Bewaren is niet gelukt.'}toonO()};
+$('taken').onclick=e=>{const i=e.target.dataset.taak;if(i!=null){const o=lees();o['t'+i]=Date.now();bewaar(o)}};
+$('obew').onclick=()=>{const v=$('olog').value.trim();if(!v)return;const o=lees();(o.log=o.log||[]).push(new Date().toLocaleDateString('nl-BE')+': '+v);$('olog').value='';bewaar(o)};toonO()})();

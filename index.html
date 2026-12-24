@@ -25,6 +25,8 @@ const klep=(k,x,y)=>`<g data-k="${k}" style="cursor:pointer"><rect x="${x}" y="$
 ['J','K','L'].forEach((k,i)=>s+=klep(k,135,45+i*60));['G','H','I'].forEach((k,i)=>s+=klep(k,135,[110,220,265][i]));
 s=s.replace(/x="135" y="110"/,'x="175" y="110"').replace('x="148" y="131"','x="188" y="131"');
 s+='<text x="215" y="45">pink (voor)</text>';['A','B','C'].forEach((k,i)=>s+=klep(k,215+i*40,55));s+='<text x="215" y="130">duim (achter)</text>';['F','E','D'].forEach((k,i)=>s+=klep(k,215+i*40,140));el.innerHTML=s+'</svg>'}
+const niveau=()=>{try{return+localStorage.musetteNiveau||0}catch{return 0}};
+function huidigeLes(ok){let i=niveau();while(i<LESSEN.length-1&&LESSEN[i].toets.every((_,j)=>ok[i+'-'+j]))i++;return i}
 const groot=n=>G.find(g=>g.noot==n&&g.chalumeau=='groot')||G.find(g=>g.noot==n);
 async function laad(id){stop();const x=new DOMParser().parseFromString(AIRS[id],'text/xml');
 const ms=[...x.querySelectorAll('part measure')],seq=[],done=new Set;let start=0;for(let i=0;i<ms.length;i++){if(ms[i].querySelector('repeat[direction=forward]'))start=i;seq.push(i);if(ms[i].querySelector('repeat[direction=backward]')&&!done.has(i)){done.add(i);i=start-1}}
@@ -45,7 +47,7 @@ for(const n of deel){let d=n.d*q;if($('inegal').checked&&n.d==.5){d*=(paar++%2?1
 if(n.n){const m=midi(n.n),klank=d-.04;if(n.tr&&$('trill').checked){const up=midi(groot(n.n)&&G[G.indexOf(groot(n.n))+1]?boven(n.n):n.n),pre=Math.min(klank*.35,.5);toon(up,t,pre);let u=t+pre,k=0;while(u<t+klank-.2){toon(k++%2?up:m,u,.075);u+=.075}toon(m,u,t+klank-u)}else toon(m,t,klank);later(()=>{teken(n.key);greep($('greep1'),groot(n.n))},t)}t+=d}
 later(()=>{stop();if($('loop').checked)speel()},t)}
 const boven=n=>{const i=S.indexOf(n[0]);return S[(i+1)%7]+(+n.slice(-1)+(i==6))};
-function tab(t){stop();clearInterval(mi);mi=0;$('met').textContent='Start';['les','spel','grp','bal','ver','dag'].forEach(s=>$(s).hidden=s!=t)}
+function tab(t){stop();clearInterval(mi);mi=0;$('met').textContent='Start';['les','spel','grp','bal','ver','dag','brd','ond'].forEach(s=>$(s).hidden=s!=t)}
 let mi=0;
 $('met').onclick=()=>{if(mi){tab('bal');return}ac=ac||new AudioContext();ac.resume();let n=0;const q=60/$('mt').value,stap=()=>{const t=n%$('maat').value,f=$('dubbel').checked?Math.floor(n/2)%3:n%3;$('tel').textContent=`Tel ${t+1} · balg ${f+1}`;const h=[30,70,110][f];$('balg').setAttribute('height',h);$('balg').setAttribute('y',150-h);$('arm').style.transform=`translateY(${f?12:0}px)`;toon(t?84:91,ac.currentTime,.04,.1);n++};stap();mi=setInterval(stap,q*1000);$('met').textContent='Stop'};
 $('mt').oninput=()=>$('mtu').value=$('mt').value;$('ratio').oninput=()=>$('rv').value=$('ratio').value+':'+(100-$('ratio').value);
@@ -57,14 +59,16 @@ $('imp').onchange=async()=>{const f=$('imp').files[0];if(!f)return;try{const n=f
 I.profielen.forEach((p,i)=>$('ins').add(new Option(p.naam,i)));I.stemtonen.forEach(a=>$('a').add(new Option('a = '+a,a)));for(const k in I.bourdon)$('bd').add(new Option('Bourdon '+k,k));
 ['les1a','les2a','les2b','extra1','extra2'].forEach((a,i)=>$('air').add(new Option(["Ne m’entendez-vous pas (les 1)","Ma fille je vous aime bien (les 2)","Profitez bien (les 2)","Tes beaux yeux, ma Nicole","Viens, ma bergère"][i],a)));
 let ok={};try{ok=JSON.parse(localStorage.musette||'{}')}catch{}
-function lessen(){$('les').innerHTML=L.map((l,i)=>{const dicht=i&&!L[i-1].toets.every((_,j)=>ok[(i-1)+'-'+j]);if(dicht)return`<h2>${l.titel}</h2><p>Opent na de zelftoets hierboven.</p>`;const li=a=>'<ul>'+a.map(u=>`<li>${u}</li>`).join('')+'</ul>';
-return`<h2>${l.titel}</h2><p>${l.doel} <small>(${l.bron})</small></p>${li(l.uitleg)}<h3>Oefenen</h3>${li(l.oefeningen)}${l.airs.map(a=>`<button data-air="${a}">Speel air ${a.slice(-2)}</button>`).join('')}<h3>Zelftoets</h3>${l.toets.map((q,j)=>`<p><label><input type="checkbox" data-k="${i}-${j}" ${ok[i+'-'+j]?'checked':''}> ${q}</label></p>`).join('')}`}).join('')}
-lessen();$('les').onchange=e=>{ok[e.target.dataset.k]=e.target.checked;try{localStorage.musette=JSON.stringify(ok)}catch{}lessen()};
-$('les').onclick=e=>{const a=e.target.dataset.air;if(a){tab('spel');$('air').value=a;laad(a)}};
+function lessen(){const kop=`<p><label>Ga naar <select id="spring">${L.map((l,i)=>`<option value="${i}" ${i==huidigeLes(ok)?'selected':''}>${l.titel}</option>`).join('')}</select></label><button data-spring>Ga</button><button data-test="0">Bepaal mijn niveau</button></p><div id="test"></div>`;$('les').innerHTML=kop+L.map((l,i)=>{const dicht=i>huidigeLes(ok);if(dicht)return`<h2>${l.titel}</h2><p>Opent na de zelftoets hierboven.</p>`;const li=a=>'<ul>'+a.map(u=>`<li>${u}</li>`).join('')+'</ul>';
+return`<h2 id="h${i}">${l.titel}${i<huidigeLes(ok)?' ✓':''}</h2><p>${l.doel} <small>(${l.bron})</small></p>${li(l.uitleg)}<h3>Oefenen</h3>${li(l.oefeningen)}${l.airs.map(a=>`<button data-air="${a}">Speel air ${a.slice(-2)}</button>`).join('')}<h3>Zelftoets</h3>${l.toets.map((q,j)=>`<p><label><input type="checkbox" data-k="${i}-${j}" ${ok[i+'-'+j]?'checked':''}> ${q}</label></p>`).join('')}`}).join('')}
+const naar=i=>{try{localStorage.musetteNiveau=i}catch{}lessen();$('h'+i).scrollIntoView()};
+const vraagLes=i=>{$('test').innerHTML=`<p><b>${L[i].titel}</b>. Lukt dit allemaal?</p><ul>${L[i].toets.map(q=>`<li>${q}</li>`).join('')}</ul><button data-ja="${i}">Ja, alles</button><button data-nee="${i}">Nog niet</button>`};
+lessen();$('les').onchange=e=>{if(!e.target.dataset.k)return;ok[e.target.dataset.k]=e.target.checked;try{localStorage.musette=JSON.stringify(ok)}catch{}lessen()};
+$('les').onclick=e=>{const d=e.target.dataset;if('spring'in d)return naar(+$('spring').value);if(d.test)return vraagLes(0);if(d.nee)return naar(+d.nee);if(d.ja){const i=+d.ja+1;if(i<L.length)return vraagLes(i);return naar(L.length-1)}const a=e.target.dataset.air;if(a){tab('spel');$('air').value=a;laad(a)}};
 G.forEach(g=>{const b=document.createElement('button');b.textContent=g.naam;b.onclick=()=>{vraag=null;greep($('greep2'),g);$('info').textContent=`${g.naam}: ${g.bron}, ${g.status}`;ac=ac||new AudioContext();ac.resume();toon(midi(g.noot),ac.currentTime,.8)};$('noten').append(b)});greep($('greep2'));
 $('quiz').onclick=()=>{vraag=G[Math.random()*G.length|0];greep($('greep2'));$('info').textContent=`Tik wat je opent voor: ${vraag.naam} (bij fa laag en fa♯ laag: gat 8)`};
 $('greep2').onclick=e=>{const k=e.target.closest('[data-k]')?.dataset.k;if(!k)return;if(vraag){const goed=vraag.open[0]?vraag.open[0]==k:vraag.gat8!='open'?k=='8':k=='8';$('info').textContent=(goed?'Juist: ':'Niet juist. Zo is het: ')+vraag.naam;greep($('greep2'),vraag);vraag=null}else{const g=G.filter(g=>g.open[0]==k||(k=='8'&&g.noot=='G4'));$('info').textContent=g.map(x=>x.naam).join(', ');greep($('greep2'),g[0])}};
 document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>tab(b.dataset.t));$('play').onclick=()=>playing?stop():speel();$('air').onchange=()=>laad($('air').value);$('sleutel').onchange=()=>teken();$('bd').onchange=()=>{ac=ac||new AudioContext();bourdon()};$('bpm').oninput=()=>$('uit').value=$('bpm').value;
 onkeydown=e=>{if(e.code=='Space'&&!$('spel').hidden){e.preventDefault();$('play').click()}};Object.keys(eigen).forEach(voegToe);await laad('les1a');
 if(location.protocol.startsWith('http')&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js')})();
-</script><script src="versieringen.js"></script><script src="fase3.js"></script></html>
+</script><script src="versieringen.js"></script><script src="fase3.js"></script><script src="fase4.js"></script></html>
