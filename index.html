@@ -47,7 +47,7 @@ for(const n of deel){let d=n.d*q;if($('inegal').checked&&n.d==.5){d*=(paar++%2?1
 if(n.n){const m=midi(n.n),klank=d-.04;if(n.tr&&$('trill').checked){const up=midi(groot(n.n)&&G[G.indexOf(groot(n.n))+1]?boven(n.n):n.n),pre=Math.min(klank*.35,.5);toon(up,t,pre);let u=t+pre,k=0;while(u<t+klank-.2){toon(k++%2?up:m,u,.075);u+=.075}toon(m,u,t+klank-u)}else toon(m,t,klank);later(()=>{teken(n.key);greep($('greep1'),groot(n.n))},t)}t+=d}
 later(()=>{stop();if($('loop').checked)speel()},t)}
 const boven=n=>{const i=S.indexOf(n[0]);return S[(i+1)%7]+(+n.slice(-1)+(i==6))};
-function tab(t){stop();clearInterval(mi);mi=0;$('met').textContent='Start';['les','spel','grp','bal','ver','dag','brd','ond'].forEach(s=>$(s).hidden=s!=t)}
+function tab(t){stop();clearInterval(mi);mi=0;$('met').textContent='Start';[...document.querySelectorAll('section')].map(s=>s.id).forEach(s=>$(s).hidden=s!=t)}
 let mi=0;
 $('met').onclick=()=>{if(mi){tab('bal');return}ac=ac||new AudioContext();ac.resume();let n=0;const q=60/$('mt').value,stap=()=>{const t=n%$('maat').value,f=$('dubbel').checked?Math.floor(n/2)%3:n%3;$('tel').textContent=`Tel ${t+1} · balg ${f+1}`;const h=[30,70,110][f];$('balg').setAttribute('height',h);$('balg').setAttribute('y',150-h);$('arm').style.transform=`translateY(${f?12:0}px)`;toon(t?84:91,ac.currentTime,.04,.1);n++};stap();mi=setInterval(stap,q*1000);$('met').textContent='Stop'};
 $('mt').oninput=()=>$('mtu').value=$('mt').value;$('ratio').oninput=()=>$('rv').value=$('ratio').value+':'+(100-$('ratio').value);
@@ -71,4 +71,4 @@ $('greep2').onclick=e=>{const k=e.target.closest('[data-k]')?.dataset.k;if(!k)re
 document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>tab(b.dataset.t));$('play').onclick=()=>playing?stop():speel();$('air').onchange=()=>laad($('air').value);$('sleutel').onchange=()=>teken();$('bd').onchange=()=>{ac=ac||new AudioContext();bourdon()};$('bpm').oninput=()=>$('uit').value=$('bpm').value;
 onkeydown=e=>{if(e.code=='Space'&&!$('spel').hidden){e.preventDefault();$('play').click()}};Object.keys(eigen).forEach(voegToe);await laad('les1a');
 if(location.protocol.startsWith('http')&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js')})();
-</script><script src="versieringen.js"></script><script src="fase3.js"></script><script src="fase4.js"></script></html>
+</script><script src="versieringen.js"></script><script src="fase3.js"></script><script src="fase4.js"></script><script src="fase5.js"></script></html>

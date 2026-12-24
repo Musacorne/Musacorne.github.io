@@ -12,7 +12,7 @@ $('pijpen').onclick=e=>{const d=e.target.dataset,i=d.ref??d.pijp??d.samen;if(i==
 document.querySelectorAll('[data-t]').forEach(b=>b.addEventListener('click',stil));
 // onderhoud
 const lijst=a=>'<ul>'+a.map(x=>`<li>${x}</li>`).join('')+'</ul>',blok=(t,a)=>`<details><summary><b>${t}</b></summary>${lijst(a)}</details>`;
-maak('ond','Onderhoud',`<p><b>Rieten, kleppen en leer zijn kwetsbaar. Twijfel je, ga dan naar Bart Van Troyen.</b></p>`+
+maak('ond','Onderhoud',`<p><b>Rieten, kleppen en leer zijn kwetsbaar. Twijfel je, ga dan naar een musettebouwer.</b></p>`+
 blok('Dagelijks en bewaren',['Niet te vochtig, niet te droog; niet in zon, bij vuur of in de wind (Borjon XII, bp. 48–49).','Nooit met de mond in chalumeau of windkoker blazen.','Bewaar in een koffer en laat anderen er niet aan komen.','Speel regelmatig (Hotteterre XVII, bp. 48).'])+
 blok('Wegbergen',['Bourdon bovenop de zak, koepel naar beneden, voor de zak helemaal leeg is; windkoker in dezelfde richting.','Zorg dat de doosjes niet dichtkleven (Hotteterre XVII, bp. 51).'])+
 blok('Problemen herkennen',['Petit klinkt lager dan grand: het riet staat mogelijk te dicht.','Petit klinkt te hoog of smoort: het riet staat mogelijk te ver open.','Gesis of vreemde klank in het akkoord: een layette sluit niet goed.','Valse toon: een klep sluit niet meer (leer of veer).','Geen wind door de zak: controleer op een verstopt doosje, zonder scherp gereedschap.','Riet bijstellen en kleppen uit elkaar nemen: <b>riskant, laat dit aan de bouwer</b> (Hotteterre XVII, bp. 49–51).'])+
