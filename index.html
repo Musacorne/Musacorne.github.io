@@ -71,4 +71,4 @@ $('greep2').onclick=e=>{const k=e.target.closest('[data-k]')?.dataset.k;if(!k)re
 document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>tab(b.dataset.t));$('play').onclick=()=>playing?stop():speel();$('air').onchange=()=>laad($('air').value);$('sleutel').onchange=()=>teken();$('bd').onchange=()=>{ac=ac||new AudioContext();bourdon()};$('bpm').oninput=()=>$('uit').value=$('bpm').value;
 onkeydown=e=>{if(e.code=='Space'&&!$('spel').hidden){e.preventDefault();$('play').click()}};Object.keys(eigen).forEach(voegToe);await laad('les1a');
 if(location.protocol.startsWith('http')&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js')})();
-</script><script src="versieringen.js"></script><script src="fase3.js"></script><script src="fase4.js"></script><script src="fase5.js"></script></html>
+</script><script src="versieringen.js"></script><script src="fase3.js"></script><script src="fase4.js"></script><script src="fase5.js"></script><script src="fase6.js"></script></html>
