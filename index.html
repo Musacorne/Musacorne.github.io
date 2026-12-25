@@ -17,7 +17,7 @@ const midi=n=>{const[,s,a,o]=n.match(/([A-G])([#b]?)(\d)/);return[0,2,4,5,7,9,11
 const hz=m=>$('a').value*2**((m+I.profielen[$('ins').value].transpositie-69)/12);
 function toon(m,t,d,v=.18){const o=ac.createOscillator(),f=ac.createBiquadFilter(),g=ac.createGain();o.type='sawtooth';o.frequency.value=hz(m);f.type='bandpass';f.frequency.value=1300;f.Q.value=.7;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.012);g.gain.setValueAtTime(v,t+d-.015);g.gain.linearRampToValueAtTime(0,t+d);o.connect(f).connect(g).connect(ac.destination);o.start(t);o.stop(t+d);return o}
 function bourdon(){drones.forEach(o=>o.stop());drones=[];const k=$('bd').value;if(!k)return;ac=ac||new AudioContext();ac.resume();drones=I.bourdon[k].map(n=>toon(midi(n),ac.currentTime,3600,.05))}
-function greep(el,g){const o=g?g.open:[],h=g?g.gat8:'';let s='<svg viewBox="0 0 340 330" width="340" font-size="14"><text x="15" y="14">Grand</text><text x="220" y="14">Petit</text>';
+function greep(el,g){const o=g?g.open:[],h=g?g.gat8:'open';let s='<svg viewBox="0 0 340 330" width="340" font-size="14"><text x="15" y="14">Grand</text><text x="220" y="14">Petit</text>';
 const gat=(k,x,y,open)=>`<circle data-k="${k}" cx="${x}" cy="${y}" r="13" style="fill:${open?'var(--vlak)':'var(--fg)'};stroke-width:${open?4:1};cursor:pointer"/>`;
 for(let i=1;i<8;i++){const y=12+i*34;s+=gat(i,60,y,o.includes(''+i))+`<text x="${i==1?5:85}" y="${y+5}">${i}${i==1?' duim':''}</text>`}
 s+=gat(8,48,292,h=='open')+gat(8,76,292,h!='dicht')+'<text x="96" y="297">8 pink</text>';
